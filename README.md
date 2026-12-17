@@ -1,0 +1,149 @@
+# Ajude Moçambique
+
+Landing page estática para arrecadação de fundos em apoio a crianças em Moçambique, com doação via Pix, QR Code e envio de comprovante por WhatsApp.
+
+**URL:** [https://ajude.juscilan.com](https://ajude.juscilan.com)
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=111)
+![Static Site](https://img.shields.io/badge/site-static-1f6a50?style=flat-square)
+![i18n](https://img.shields.io/badge/i18n-PT%20%7C%20EN-d96c5a?style=flat-square)
+
+## Preview
+
+![Preview do site](assets/photo1.jpg)
+
+## Visão geral
+
+O projeto foi criado para facilitar doações rápidas e seguras via Pix. A página apresenta a causa, contexto visual (fotos e vídeo), QR Code para pagamento, chave Pix copiável e um canal direto para envio do comprovante.
+
+## Funcionalidades
+
+- **Doação via Pix** com QR Code pronto para escaneamento.
+- **Chave Pix copiável** com feedback visual.
+- **Bilíngue (PT/EN)** com português como idioma padrão.
+- **Seletor de idioma** com persistência local (`localStorage`) e parâmetro `?lang=pt|en`.
+- **Botão de WhatsApp** para envio do comprovante após a doação.
+- **Layout responsivo** (mobile, tablet e desktop).
+- **SEO técnico** configurado (meta tags, Open Graph, Twitter Card, canonical, hreflang, JSON-LD).
+- **Arquivos de indexação** (`robots.txt` e `sitemap.xml`).
+- **Performance e acessibilidade base**: imagens com `loading="lazy"`, atributos de dimensão, link de pular conteúdo, foco visível e suporte a `prefers-reduced-motion`.
+
+## Stack
+
+- HTML5 puro
+- CSS3 puro (sem frameworks)
+- JavaScript puro (sem dependências)
+- Google Fonts (DM Sans / Fraunces)
+
+## Estrutura do projeto
+
+```text
+.
+├── index.html          # Página principal
+├── styles.css          # Estilos e responsividade
+├── script.js           # i18n, copiar Pix e interações
+├── robots.txt          # Regras para crawlers
+├── sitemap.xml         # Sitemap com hreflang
+├── assets/
+│   ├── photo1.jpg      # Imagem principal
+│   ├── photo2.jpg      # Imagem de apoio
+│   ├── video.mp4       # Vídeo da campanha
+│   └── pix-qrcode.png  # QR Code do Pix
+└── README.md
+```
+
+## Como executar localmente
+
+Por ser um site estático, basta servir os arquivos com qualquer servidor HTTP simples.
+
+### Opção 1: Python
+
+```bash
+python3 -m http.server 8080
+```
+
+Acesse: [http://localhost:8080](http://localhost:8080)
+
+### Opção 2: Node (npx)
+
+```bash
+npx serve .
+```
+
+## Configuração
+
+### Pix
+
+- **Chave Pix:** `12752844182`
+- **QR Code:** `assets/pix-qrcode.png`
+- **Payload/QR atual:** gerado para a chave acima (BR Code / Pix).
+
+Para alterar a chave Pix:
+
+1. Atualize a chave em `index.html` (bloco `#pixKey`).
+2. Atualize a constante `PIX_KEY` em `script.js`.
+3. Gere um novo QR Code e substitua `assets/pix-qrcode.png`.
+
+### Comprovante (WhatsApp)
+
+- **Número:** `+258 86 309 9615`
+- **Link:** `https://wa.me/258863099615`
+
+O texto da mensagem do WhatsApp é definido por idioma em `script.js` (`wa_link`).
+
+### Idiomas / textos
+
+As traduções ficam no objeto `translations` em `script.js`.
+
+- `pt`: português (padrão)
+- `en`: inglês
+
+Para alterar um texto, edite a chave correspondente nos dois idiomas.
+
+## SEO
+
+O projeto inclui:
+
+- `<title>` e `meta description` dinâmicos por idioma
+- Canonical: `https://ajude.juscilan.com/`
+- `hreflang` (`pt-BR`, `en`, `x-default`)
+- Open Graph e Twitter Card
+- JSON-LD (`WebPage` / `CharitableProject`)
+- `robots.txt` com referência ao sitemap
+- `sitemap.xml`
+
+> Ao publicar em outro domínio, atualize as URLs absolutas em `index.html`, `robots.txt` e `sitemap.xml`.
+
+## Deploy
+
+Pode ser hospedado em qualquer serviço de arquivos estáticos, como:
+
+- GitHub Pages
+- Netlify
+- Vercel
+- Cloudflare Pages
+- Nginx / Apache
+
+### Checklist de publicação
+
+- [ ] Confirmar domínio final (`ajude.juscilan.com`)
+- [ ] Validar chave Pix e QR Code
+- [ ] Validar número/link do WhatsApp
+- [ ] Testar compartilhamento (Open Graph)
+- [ ] Enviar sitemap no Google Search Console
+
+## Personalização rápida
+
+| Item | Arquivo |
+|---|---|
+| Textos e traduções | `script.js` |
+| Cores e layout | `styles.css` |
+| Estrutura/conteúdo | `index.html` |
+| Imagens e vídeo | `assets/` |
+| SEO/indexação | `index.html`, `robots.txt`, `sitemap.xml` |
+
+## Licença
+
+Este projeto foi criado para uma campanha de arrecadação. Defina uma licença conforme a necessidade do projeto antes de distribuir publicamente.
