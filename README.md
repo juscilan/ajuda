@@ -69,7 +69,7 @@ Acesse: [http://localhost:8080](http://localhost:8080)
 ### Opção 2: Node (npx)
 
 ```bash
-npx serve .
+npx serve . -l 8080
 ```
 
 ## Configuração
