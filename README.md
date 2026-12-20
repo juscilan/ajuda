@@ -1,6 +1,6 @@
 # Ajude Moçambique
 
-Landing page estática para arrecadação de fundos em apoio a crianças em Moçambique, com doação via Pix, QR Code e envio de comprovante por WhatsApp.
+Landing page estática para arrecadação de fundos em apoio a crianças em Moçambique, com doação via Pix e QR Code.
 
 **URL:** [https://ajude.juscilan.com](https://ajude.juscilan.com)
 
@@ -16,7 +16,7 @@ Landing page estática para arrecadação de fundos em apoio a crianças em Moç
 
 ## Visão geral
 
-O projeto foi criado para facilitar doações rápidas e seguras via Pix. A página apresenta a causa, contexto visual (fotos e vídeo), QR Code para pagamento, chave Pix copiável e um canal direto para envio do comprovante.
+O projeto foi criado para facilitar doações rápidas e seguras via Pix. A página apresenta a causa, contexto visual (fotos e vídeo), QR Code para pagamento e chave Pix copiável.
 
 ## Funcionalidades
 
@@ -24,7 +24,6 @@ O projeto foi criado para facilitar doações rápidas e seguras via Pix. A pág
 - **Chave Pix copiável** com feedback visual.
 - **Bilíngue (PT/EN)** com português como idioma padrão.
 - **Seletor de idioma** com persistência local (`localStorage`) e parâmetro `?lang=pt|en`.
-- **Botão de WhatsApp** para envio do comprovante após a doação.
 - **Layout responsivo** (mobile, tablet e desktop).
 - **SEO técnico** configurado (meta tags, Open Graph, Twitter Card, canonical, hreflang, JSON-LD).
 - **Arquivos de indexação** (`robots.txt` e `sitemap.xml`).
@@ -43,7 +42,12 @@ O projeto foi criado para facilitar doações rápidas e seguras via Pix. A pág
 .
 ├── index.html          # Página principal
 ├── styles.css          # Estilos e responsividade
-├── script.js           # i18n, copiar Pix e interações
+├── script.js           # Bootstrap DOM: i18n, copiar Pix e interações
+├── lib/
+│   ├── i18n.mjs        # Resolução de idioma e tradução
+│   └── pix.mjs         # BR Code Pix: gerar, parsear, validar
+├── test/               # Testes unitários (node:test)
+├── docs/SDD.md         # Software Design Document
 ├── robots.txt          # Regras para crawlers
 ├── sitemap.xml         # Sitemap com hreflang
 ├── assets/
@@ -72,26 +76,31 @@ Acesse: [http://localhost:8080](http://localhost:8080)
 npx serve . -l 8080
 ```
 
+## Testes
+
+```bash
+npm test
+```
+
+Usa o test runner nativo do Node 20 (`node:test`), sem dependências. O SDD está em [`docs/SDD.md`](docs/SDD.md).
+
 ## Configuração
 
 ### Pix
 
-- **Chave Pix:** `12752844182`
+- **Chave Pix:** `132.584.221-41` (`13258422141` no payload do BR Code)
+- **Recebedor (campo 59):** `MISSIONARIO FERNANDO`
 - **QR Code:** `assets/pix-qrcode.png`
 - **Payload/QR atual:** gerado para a chave acima (BR Code / Pix).
 
 Para alterar a chave Pix:
 
-1. Atualize a chave em `index.html` (bloco `#pixKey`).
-2. Atualize a constante `PIX_KEY` em `script.js`.
-3. Gere um novo QR Code e substitua `assets/pix-qrcode.png`.
+1. Atualize a chave visível em `index.html` (bloco `#pixKey` e rodapé).
+2. Atualize `PIX_KEY` em `script.js` e `PIX_CONFIG`/`EXPECTED_PAYLOAD` em `lib/pix.mjs`.
+3. Gere um novo QR Code e substitua `assets/pix-qrcode.png` (e `pix-qrcode.png`).
+4. Execute `npm test`.
 
-### Comprovante (WhatsApp)
-
-- **Número:** `+258 86 309 9615`
-- **Link:** `https://wa.me/258863099615`
-
-O texto da mensagem do WhatsApp é definido por idioma em `script.js` (`wa_link`).
+O nome do recebedor exibido no app de pagamento vem do DICT; o campo 59 do BR Code é ignorado pelo pagador.
 
 ### Idiomas / textos
 
@@ -130,7 +139,6 @@ Pode ser hospedado em qualquer serviço de arquivos estáticos, como:
 
 - [ ] Confirmar domínio final (`ajude.juscilan.com`)
 - [ ] Validar chave Pix e QR Code
-- [ ] Validar número/link do WhatsApp
 - [ ] Testar compartilhamento (Open Graph)
 - [ ] Enviar sitemap no Google Search Console
 

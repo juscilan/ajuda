@@ -1,0 +1,10 @@
+{
+  "name": "ajude-mocambique",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing page estatica de doacao via Pix para criancas em Mocambique",
+  "scripts": {
+    "test": "node --test"
+  }
+}

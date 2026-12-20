@@ -2,10 +2,12 @@
  * Ajude Moçambique - i18n + interactions
  * Default language: Portuguese (pt)
  */
+import { createTranslator, getInitialLang, langToHtml, langToLocale } from './lib/i18n.mjs';
+
 (function () {
   'use strict';
 
-  const PIX_KEY = '12752844182';
+  const PIX_KEY = '13258422141';
 
   const translations = {
     pt: {
@@ -58,16 +60,13 @@
       pix_title: 'Escaneie para doar',
       qr_alt: 'QR Code Pix para doação',
       pix_key_label: 'Ou copie a chave Pix',
+      pix_receiver_label: 'Recebedor:',
       copy_btn: 'Copiar',
       copy_aria: 'Copiar chave Pix',
       copied: 'Copiado!',
       copy_success: 'Chave Pix copiada com sucesso.',
       copy_fail: 'Não foi possível copiar. Selecione a chave manualmente.',
       safe_note: 'Pagamento seguro pelo seu banco',
-      receipt_title: 'IMPORTANTE: É obrigatório enviar o comprovante',
-      receipt_text: 'Sem o comprovante, as crianças não receberão o dinheiro. Envie o comprovante do Pix para',
-      receipt_btn: 'Enviar comprovante no WhatsApp',
-      wa_link: 'https://wa.me/258863099615?text=Ol%C3%A1%2C%20fiz%20uma%20doa%C3%A7%C3%A3o%20para%20Ajude%20Mo%C3%A7ambique%20e%20segue%20o%20comprovante.',
       cta_title: 'Um pequeno gesto seu muda o dia de uma criança.',
       cta_btn: 'Doar com Pix',
       footer_tag: 'Feito com amor por quem acredita em um mundo mais gentil.',
@@ -124,16 +123,13 @@
       pix_title: 'Scan to donate',
       qr_alt: 'Pix QR Code for donation',
       pix_key_label: 'Or copy the Pix key',
+      pix_receiver_label: 'Receiver:',
       copy_btn: 'Copy',
       copy_aria: 'Copy Pix key',
       copied: 'Copied!',
       copy_success: 'Pix key copied successfully.',
       copy_fail: 'Could not copy. Please select the key manually.',
       safe_note: 'Secure payment through your bank',
-      receipt_title: 'IMPORTANT: Sending the proof of payment is mandatory',
-      receipt_text: 'Without the proof of payment, the children will not receive the money. Send your Pix receipt to',
-      receipt_btn: 'Send receipt on WhatsApp',
-      wa_link: 'https://wa.me/258863099615?text=Hello%2C%20I%20made%20a%20donation%20to%20Help%20Mozambique%20and%20here%20is%20the%20receipt.',
       cta_title: 'Your small gesture changes a child\'s day.',
       cta_btn: 'Donate with Pix',
       footer_tag: 'Made with love by those who believe in a kinder world.',
@@ -142,25 +138,16 @@
     }
   };
 
-  function getInitialLang() {
-    const params = new URLSearchParams(window.location.search);
-    const urlLang = params.get('lang');
-    if (urlLang === 'en' || urlLang === 'pt') return urlLang;
-    const stored = localStorage.getItem('lang');
-    if (stored === 'en' || stored === 'pt') return stored;
-    return 'pt'; // default Portuguese
-  }
+  let currentLang = getInitialLang(window.location.search, localStorage);
 
-  let currentLang = getInitialLang();
-
-  function t(key) {
-    return (translations[currentLang] && translations[currentLang][key]) || translations.pt[key] || '';
-  }
+  var t = createTranslator(translations, function () {
+    return currentLang;
+  });
 
   function applyTranslations(lang) {
     currentLang = lang;
     localStorage.setItem('lang', lang);
-    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+    document.documentElement.lang = langToHtml(lang);
 
     // Text content
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -183,13 +170,6 @@
       if (value) el.setAttribute('aria-label', value);
     });
 
-    // Href attributes (e.g. WhatsApp link per language)
-    document.querySelectorAll('[data-i18n-href]').forEach(function (el) {
-      var key = el.getAttribute('data-i18n-href');
-      var value = t(key);
-      if (value) el.setAttribute('href', value);
-    });
-
     // Meta tags
     document.title = t('meta_title');
     var metaDesc = document.querySelector('meta[name="description"]');
@@ -203,7 +183,7 @@
     var twDesc = document.querySelector('meta[name="twitter:description"]');
     if (twDesc) twDesc.setAttribute('content', t('og_description'));
     var ogLocale = document.querySelector('meta[property="og:locale"]');
-    if (ogLocale) ogLocale.setAttribute('content', lang === 'pt' ? 'pt_BR' : 'en_US');
+    if (ogLocale) ogLocale.setAttribute('content', langToLocale(lang));
 
     // Toggle buttons state
     document.querySelectorAll('.lang-btn').forEach(function (btn) {
