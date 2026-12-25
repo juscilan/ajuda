@@ -3,6 +3,7 @@
  * Default language: Portuguese (pt)
  */
 import { createTranslator, getInitialLang, langToHtml, langToLocale } from './lib/i18n.mjs';
+import { normalizePixKey } from './lib/pix.mjs';
 
 (function () {
   'use strict';
@@ -209,6 +210,8 @@ import { createTranslator, getInitialLang, langToHtml, langToLocale } from './li
   var copyBtn = document.getElementById('copyBtn');
   var copyFeedback = document.getElementById('copyFeedback');
   var copyText = copyBtn ? copyBtn.querySelector('.copy-text') : null;
+  var pixKeyEl = document.getElementById('pixKey');
+  var pixKey = normalizePixKey(pixKeyEl ? pixKeyEl.textContent : PIX_KEY);
 
   function showFeedback(msg, success) {
     if (!copyFeedback) return;
@@ -217,45 +220,78 @@ import { createTranslator, getInitialLang, langToHtml, langToLocale } from './li
     window.clearTimeout(showFeedback._t);
     showFeedback._t = window.setTimeout(function () {
       copyFeedback.textContent = '';
-    }, 3200);
+    }, 5000);
+  }
+
+  function markCopied() {
+    if (copyText) copyText.textContent = t('copied');
+    copyBtn.classList.add('copied');
+    window.clearTimeout(markCopied._t);
+    markCopied._t = window.setTimeout(function () {
+      if (copyText) copyText.textContent = t('copy_btn');
+      copyBtn.classList.remove('copied');
+    }, 2000);
+  }
+
+  function selectPixKey() {
+    if (!pixKeyEl) return;
+    var range = document.createRange();
+    range.selectNodeContents(pixKeyEl);
+    var selection = window.getSelection();
+    if (selection) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  }
+
+  function copyFallback() {
+    var ta = document.createElement('textarea');
+    ta.value = pixKey;
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+
+    var previousFocus = document.activeElement;
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, pixKey.length);
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    } finally {
+      document.body.removeChild(ta);
+      if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+    }
+    if (ok) {
+      markCopied();
+      showFeedback(t('copy_success'), true);
+    } else {
+      selectPixKey();
+      showFeedback(t('copy_fail'), false);
+    }
+    return ok;
   }
 
   async function copyPix() {
-    try {
-      await navigator.clipboard.writeText(PIX_KEY);
-      if (copyText) copyText.textContent = t('copied');
-      copyBtn.classList.add('copied');
-      showFeedback(t('copy_success'), true);
-      setTimeout(function () {
-        if (copyText) copyText.textContent = t('copy_btn');
-        copyBtn.classList.remove('copied');
-      }, 2000);
-    } catch (e) {
-      // Fallback
-      var ta = document.createElement('textarea');
-      ta.value = PIX_KEY;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
-        var ok = document.execCommand('copy');
-        if (ok) {
-          if (copyText) copyText.textContent = t('copied');
-          copyBtn.classList.add('copied');
-          showFeedback(t('copy_success'), true);
-          setTimeout(function () {
-            if (copyText) copyText.textContent = t('copy_btn');
-            copyBtn.classList.remove('copied');
-          }, 2000);
-        } else {
-          showFeedback(t('copy_fail'), false);
-        }
-      } catch (err) {
-        showFeedback(t('copy_fail'), false);
+        await navigator.clipboard.writeText(pixKey);
+        markCopied();
+        showFeedback(t('copy_success'), true);
+        return;
+      } catch (e) {
+        copyFallback();
+        return;
       }
-      document.body.removeChild(ta);
     }
+
+    copyFallback();
   }
 
   if (copyBtn) {

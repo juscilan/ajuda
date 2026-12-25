@@ -82,7 +82,7 @@ Dentro de ID 26: sub-ID `00 = br.gov.bcb.pix` (GUI) e sub-ID `01 = 13258422141` 
 
 1. **Bootstrap:** `getInitialLang(window.location.search, localStorage)` → `applyTranslations` → atualiza DOM, `<html lang>`, meta tags e URL (`?lang=`).
 2. **Troca de idioma:** clique em `.lang-btn` → `applyTranslations` → persistência em `localStorage`.
-3. **Cópia da chave:** clique em `#copyBtn` → `navigator.clipboard.writeText(PIX_KEY)` → feedback por 3,2 s; fallback via `textarea` + `execCommand`.
+3. **Cópia da chave:** clique em `#copyBtn` → `normalizePixKey(#pixKey)` → `navigator.clipboard.writeText` → feedback por 5 s; se falhar, fallback via `textarea` focado + `execCommand('copy')`; se ainda falhar, seleciona a chave na tela para cópia manual.
 4. **Doação:** leitura do PNG `assets/pix-qrcode.png` pelo app bancário → consulta ao DICT pela chave → confirmação com o nome cadastrado no DICT.
 
 ## 6. Decisões de design
