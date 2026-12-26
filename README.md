@@ -44,6 +44,7 @@ O projeto foi criado para facilitar doações rápidas e seguras via Pix. A pág
 ├── styles.css          # Estilos e responsividade
 ├── script.js           # Bootstrap DOM: i18n, copiar Pix e interações
 ├── lib/
+│   ├── clipboard.mjs   # Cópia compatível (execCommand + Clipboard API)
 │   ├── i18n.mjs        # Resolução de idioma e tradução
 │   ├── pix.mjs         # BR Code Pix: gerar, parsear, validar
 │   └── seo.mjs         # Canonica e JSON-LD de FAQ
@@ -91,7 +92,7 @@ Usa o test runner nativo do Node 20 (`node:test`), sem dependências. O SDD est�
 
 ### Pix
 
-A área de doação exibe dois recebedores, cada um com QR Code e botão de copiar chave:
+A área de doação exibe dois recebedores, cada um com QR Code e botão de copiar chave (com toast de confirmação e fallback para HTTPS/HTTP/iOS):
 
 | Recebedor | Chave Pix | QR Code |
 | --- | --- | --- |

@@ -154,3 +154,16 @@ test('configuracao publicada usa os dois recebedores e cidade esperados', () => 
     ]
   );
 });
+
+test('lib/pix.mjs funciona sem globalThis.Buffer (compatibilidade com navegador)', async () => {
+  const originalBuffer = globalThis.Buffer;
+  delete globalThis.Buffer;
+  try {
+    const browserPix = await import(`../lib/pix.mjs?no-buffer=${Date.now()}`);
+    assert.equal(browserPix.crc16Ccitt('123456789'), '29B1');
+    assert.equal(browserPix.EXPECTED_PAYLOAD, EXPECTED_PAYLOAD);
+    assert.deepEqual(browserPix.EXPECTED_PAYLOADS, EXPECTED_PAYLOADS);
+  } finally {
+    globalThis.Buffer = originalBuffer;
+  }
+});

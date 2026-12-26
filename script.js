@@ -2,6 +2,7 @@
  * Ajude Moçambique - i18n + interactions
  * Default language: Portuguese (pt)
  */
+import { copyText } from './lib/clipboard.mjs';
 import { createTranslator, getInitialLang, langToHtml, langToLocale } from './lib/i18n.mjs';
 import { normalizePixKey } from './lib/pix.mjs';
 import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
@@ -70,8 +71,9 @@ import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
       copy_aria_dain: 'Copiar chave Pix de Dain Da silva',
       copy_aria_marcos: 'Copiar chave Pix de Marcos Manuel João Bocas',
       copied: 'Copiado!',
-      copy_success: 'Chave Pix copiada com sucesso.',
+      copy_success: 'Chave Pix copiada com sucesso!',
       copy_fail: 'Não foi possível copiar. Selecione a chave manualmente.',
+      toast_close: 'Fechar notificação',
       safe_note: 'Pagamento seguro pelo seu banco',
       cta_title: 'Um pequeno gesto seu muda o dia de uma criança.',
       cta_btn: 'Doar com Pix',
@@ -152,8 +154,9 @@ import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
       copy_aria_dain: 'Copy Pix key for Dain Da silva',
       copy_aria_marcos: 'Copy Pix key for Marcos Manuel João Bocas',
       copied: 'Copied!',
-      copy_success: 'Pix key copied successfully.',
+      copy_success: 'Pix key copied successfully!',
       copy_fail: 'Could not copy. Please select the key manually.',
+      toast_close: 'Close notification',
       safe_note: 'Secure payment through your bank',
       cta_title: 'Your small gesture changes a child\'s day.',
       cta_btn: 'Donate with Pix',
@@ -259,26 +262,50 @@ import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
     });
   });
 
-  // Copy Pix keys (one button per recipient)
-  var copyFeedback = document.getElementById('copyFeedback');
+  // Modern toast notifications
+  var toast = document.getElementById('toast');
+  var toastMessage = toast ? toast.querySelector('.toast-message') : null;
+  var toastIcon = toast ? toast.querySelector('.toast-icon') : null;
+  var toastClose = toast ? toast.querySelector('.toast-close') : null;
+  var TOAST_ICONS = {
+    success: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    error: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>'
+  };
 
-  function showFeedback(msg, success) {
-    if (!copyFeedback) return;
-    copyFeedback.textContent = msg;
-    copyFeedback.style.color = success ? '#1f6a50' : '#b84a3a';
-    window.clearTimeout(showFeedback._t);
-    showFeedback._t = window.setTimeout(function () {
-      copyFeedback.textContent = '';
-    }, 5000);
+  function hideToast() {
+    if (!toast) return;
+    window.clearTimeout(hideToast._t);
+    toast.classList.remove('is-visible');
+    hideToast._t = window.setTimeout(function () {
+      if (!toast.classList.contains('is-visible')) toast.hidden = true;
+    }, 260);
   }
 
+  function showToast(msg, type) {
+    if (!toast || !toastMessage) return;
+    var kind = type === 'error' ? 'error' : 'success';
+    window.clearTimeout(hideToast._t);
+    toast.classList.remove('toast--success', 'toast--error');
+    toast.classList.add('toast--' + kind);
+    if (toastIcon) toastIcon.innerHTML = TOAST_ICONS[kind];
+    toastMessage.textContent = msg;
+    toast.hidden = false;
+    // Reinicia a animação de entrada e da barra de progresso
+    void toast.offsetWidth;
+    toast.classList.add('is-visible');
+    hideToast._t = window.setTimeout(hideToast, 3400);
+  }
+
+  if (toastClose) toastClose.addEventListener('click', hideToast);
+
+  // Copy Pix keys (one button per recipient)
   function markCopied(btn) {
-    var copyText = btn.querySelector('.copy-text');
-    if (copyText) copyText.textContent = t('copied');
+    var label = btn.querySelector('.copy-text');
+    if (label) label.textContent = t('copied');
     btn.classList.add('copied');
-    window.clearTimeout(markCopied._t);
-    markCopied._t = window.setTimeout(function () {
-      if (copyText) copyText.textContent = t('copy_btn');
+    window.clearTimeout(btn._copyTimer);
+    btn._copyTimer = window.setTimeout(function () {
+      if (label) label.textContent = t('copy_btn');
       btn.classList.remove('copied');
     }, 2000);
   }
@@ -296,57 +323,18 @@ import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
     }
   }
 
-  function copyFallback(pixKey, btn) {
-    var ta = document.createElement('textarea');
-    ta.value = pixKey;
-    ta.style.position = 'fixed';
-    ta.style.top = '0';
-    ta.style.left = '0';
-    ta.style.width = '1px';
-    ta.style.height = '1px';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-
-    var previousFocus = document.activeElement;
-    var ok = false;
-    try {
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, pixKey.length);
-      ok = document.execCommand('copy');
-    } catch (e) {
-      ok = false;
-    } finally {
-      document.body.removeChild(ta);
-      if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
-    }
-    if (ok) {
-      markCopied(btn);
-      showFeedback(t('copy_success'), true);
-    } else {
-      selectPixKey(btn);
-      showFeedback(t('copy_fail'), false);
-    }
-    return ok;
-  }
-
   async function copyPix(btn) {
     var pixKey = normalizePixKey(btn.getAttribute('data-copy-key') || '');
     if (!pixKey) return;
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        await navigator.clipboard.writeText(pixKey);
-        markCopied(btn);
-        showFeedback(t('copy_success'), true);
-        return;
-      } catch (e) {
-        copyFallback(pixKey, btn);
-        return;
-      }
+    var ok = await copyText(pixKey);
+    if (ok) {
+      markCopied(btn);
+      showToast(t('copy_success'), 'success');
+    } else {
+      selectPixKey(btn);
+      showToast(t('copy_fail'), 'error');
     }
-
-    copyFallback(pixKey, btn);
   }
 
   document.querySelectorAll('[data-copy-key]').forEach(function (btn) {

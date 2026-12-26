@@ -47,7 +47,14 @@ O navegador carrega `script.js` como `type="module"`; ele importa `lib/i18n.mjs`
 | `parsePixPayload(payload)` | Retorna os campos semânticos do BR Code. |
 | `validatePixPayload(payload)` | Valida campos obrigatórios, limites e CRC. |
 
-### 3.2 `lib/i18n.mjs`
+### 3.2 `lib/clipboard.mjs`
+
+| Export | Responsabilidade |
+| --- | --- |
+| `legacyCopy(text, env)` | Cópia síncrona via `textarea` oculto + `execCommand('copy')`, com ajustes para iOS; remove o elemento e restaura o foco. |
+| `copyText(text, env)` | Tenta `legacyCopy` dentro do gesto do clique e, se falhar, usa `navigator.clipboard.writeText`; retorna `boolean`. |
+
+### 3.3 `lib/i18n.mjs`
 
 | Export | Responsabilidade |
 | --- | --- |
@@ -55,7 +62,7 @@ O navegador carrega `script.js` como `type="module"`; ele importa `lib/i18n.mjs`
 | `createTranslator(translations, getLang)` | Resolve chave no idioma atual com fallback para PT. |
 | `langToHtml` / `langToLocale` | Mapeia `pt → pt-BR/pt_BR` e `en → en/en_US`. |
 
-### 3.3 `lib/seo.mjs`
+### 3.4 `lib/seo.mjs`
 
 | Export | Responsabilidade |
 | --- | --- |
@@ -63,9 +70,9 @@ O navegador carrega `script.js` como `type="module"`; ele importa `lib/i18n.mjs`
 | `buildCanonicalUrl(siteUrl, lang)` | Monta a URL canônica por idioma (`/?lang=pt`, `/?lang=en`), sem parâmetros de rastreamento. |
 | `buildFaqSchema(faqItems, pageUrl)` | Gera o JSON-LD `FAQPage` a partir das perguntas/respostas visíveis no idioma ativo. |
 
-### 3.4 `script.js`
+### 3.5 `script.js`
 
-Inicializa o idioma, aplica traduções em `[data-i18n]`, `[data-i18n-alt]` e `[data-i18n-aria]`, atualiza meta tags, canonical, `og:url` e o JSON-LD de FAQ, alterna `.lang-btn`, implementa a cópia da chave (Clipboard API com fallback `execCommand`), sombra do header e ano do rodapé. Toda a lógica pura foi delegada aos módulos acima.
+Inicializa o idioma, aplica traduções em `[data-i18n]`, `[data-i18n-alt]` e `[data-i18n-aria]`, atualiza meta tags, canonical, `og:url` e o JSON-LD de FAQ, alterna `.lang-btn`, implementa a cópia da chave via `lib/clipboard.mjs` com toast moderno (`#toast`), sombra do header e ano do rodapé. Toda a lógica pura foi delegada aos módulos acima.
 
 ## 4. Modelo de dados — BR Code Pix
 
@@ -94,7 +101,7 @@ Dentro de ID 26: sub-ID `00 = br.gov.bcb.pix` (GUI) e sub-ID `01 = 07342140228` 
 
 1. **Bootstrap:** `getInitialLang(window.location.search, localStorage)` → `applyTranslations` → atualiza DOM, `<html lang>`, meta tags, canonical, FAQ JSON-LD e URL (`?lang=`).
 2. **Troca de idioma:** clique em `.lang-btn` → `applyTranslations` → persistência em `localStorage`.
-3. **Cópia da chave:** clique em um botão `[data-copy-key]` → `normalizePixKey` → `navigator.clipboard.writeText` → feedback por 5 s; se falhar, fallback via `textarea` focado + `execCommand('copy')`; se ainda falhar, seleciona a chave na tela para cópia manual.
+3. **Cópia da chave:** clique em um botão `[data-copy-key]` → `normalizePixKey` → `copyText` (`execCommand('copy')` síncrono no gesto do clique, depois `navigator.clipboard.writeText`) → toast de sucesso por ~3,4 s com barra de progresso; se ambas falharem, seleciona a chave na tela e exibe toast de erro.
 4. **Doação:** leitura de um dos PNGs (`assets/pix-dain.png`, `assets/pix-marcos.png`) pelo app bancário → consulta ao DICT pela chave → confirmação com o nome cadastrado no DICT → envio obrigatório do comprovante de pagamento para o mesmo número de telefone da chave Pix escolhida (`07342140228` ou `13292597188`), instrução exibida em `receipt_alert`, `receipt_note_*`, `step3_*` e `faq_q5`/`faq_a5`.
 
 ## 6. Decisões de design
@@ -112,7 +119,7 @@ Dentro de ID 26: sub-ID `00 = br.gov.bcb.pix` (GUI) e sub-ID `01 = 07342140228` 
 npm test
 ```
 
-Cobertura atual (22 testes):
+Cobertura atual (25 testes):
 
 - TLV: codificação, decodificação e rejeição de payload malformado.
 - CRC16: vetor conhecido `123456789 → 29B1` e validação do payload publicado.
@@ -121,8 +128,9 @@ Cobertura atual (22 testes):
 - BR Code: reprodução exata dos dois payloads publicados, parsing completo e detecção de CRC/GUI corrompidos.
 - i18n: precedência URL > storage > padrão, idiomas inválidos, fallback de tradução e mapeamentos de locale.
 - SEO: URL canônica por idioma e geração/validação do `FAQPage`.
+- Clipboard: cópia síncrona com limpeza do DOM, fallback para a Clipboard API e falha controlada.
 
-**Fora de escopo dos testes unitários:** comportamento de DOM (eventos, Clipboard API), renderização CSS, validação do PNG por um leitor real e a existência/ativação da chave no DICT.
+**Fora de escopo dos testes unitários:** comportamento de DOM (eventos reais do navegador), renderização CSS, validação do PNG por um leitor real e a existência/ativação da chave no DICT.
 
 ## 8. Limitações e riscos
 

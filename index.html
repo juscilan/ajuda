@@ -304,7 +304,6 @@
                 <p class="pix-receipt-note" data-i18n="receipt_note_marcos">Após pagar, <strong>envie o comprovante para 13292597188</strong>.</p>
               </div>
             </div>
-            <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
             <div class="safe-badge">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6l7-3Z"/></svg>
               <span data-i18n="safe_note">Pagamento seguro pelo seu banco</span>
@@ -366,6 +365,15 @@
       </div>
     </div>
   </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span class="toast-icon" aria-hidden="true"></span>
+    <span class="toast-message"></span>
+    <button class="toast-close" type="button" aria-label="Fechar notificação" data-i18n-aria="toast_close">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <span class="toast-progress" aria-hidden="true"></span>
+  </div>
 
   <script type="module" src="script.js"></script>
 </body>
