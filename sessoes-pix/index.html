@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sessões Pix | Ajude Moçambique</title>
+  <meta name="description" content="QR Codes e payloads Pix para Dain Da silva e Marcos Manuel João Bocas.">
+  <style>
+    :root {
+      --ink: #1f2a24;
+      --ink-muted: #55645c;
+      --paper: #fbf8f3;
+      --white: #ffffff;
+      --forest: #1f6a50;
+      --forest-dark: #164d3a;
+      --forest-soft: #e6f1ec;
+      --radius: 14px;
+      --radius-lg: 22px;
+      --shadow: 0 12px 40px rgba(31, 42, 36, 0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    .container { width: min(1040px, calc(100% - 40px)); margin: 0 auto; }
+    header { padding: 48px 0 24px; text-align: center; }
+    header h1 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); margin: 0 0 8px; }
+    header p { color: var(--ink-muted); margin: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 28px;
+      padding: 16px 0 56px;
+    }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card h2 { font-size: 1.3rem; margin: 0; }
+    .badge {
+      display: inline-block;
+      background: var(--forest-soft);
+      color: var(--forest-dark);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .qr {
+      align-self: center;
+      width: 280px;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #eee7dc;
+      border-radius: var(--radius);
+      padding: 8px;
+      background: var(--white);
+    }
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .row { display: flex; gap: 10px; align-items: stretch; }
+    .value {
+      flex: 1;
+      min-width: 0;
+      background: var(--paper);
+      border: 1px solid #e8e0d4;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      overflow-wrap: anywhere;
+    }
+    .btn-copy {
+      flex: 0 0 auto;
+      background: var(--forest);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy:hover { background: var(--forest-dark); }
+    .btn-copy:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
+    .feedback { min-height: 1.4em; font-size: 0.85rem; color: var(--forest); }
+    .receipt-note {
+      background: #fdeae6;
+      border-left: 4px solid #d96c5a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: #5c2f25;
+    }
+    footer { padding: 0 0 40px; text-align: center; color: var(--ink-muted); font-size: 0.9rem; }
+    footer a { color: var(--forest); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sessões Pix</h1>
+      <p>Escaneie o QR Code ou copie a chave / o payload (copia e cola) de cada recebedor.</p>
+    </header>
+
+    <main class="grid">
+      <section class="card" aria-labelledby="titulo-dain">
+        <div>
+          <span class="badge">Sessão 1</span>
+          <h2 id="titulo-dain">Dain Da silva</h2>
+        </div>
+        <img class="qr" src="dain-da-silva.png" width="420" height="420" alt="QR Code Pix para Dain Da silva">
+
+        <div>
+          <span class="field-label">Chave Pix</span>
+          <div class="row">
+            <code class="value" id="key-dain">07342140228</code>
+            <button class="btn-copy" type="button" data-copy="key-dain" aria-label="Copiar chave Pix de Dain Da silva">Copiar</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Payload (copia e cola)</span>
+          <div class="row">
+            <code class="value" id="payload-dain">00020126330014br.gov.bcb.pix0111073421402285204000053039865802BR5913DAIN DA SILVA6009SAO PAULO62070503***630458DA</code>
+            <button class="btn-copy" type="button" data-copy="payload-dain" aria-label="Copiar payload Pix de Dain Da silva">Copiar</button>
+          </div>
+        </div>
+        <p class="receipt-note">Após pagar, <strong>envie o comprovante para 07342140228</strong> (mesmo número da chave Pix escolhida).</p>
+        <p class="feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="titulo-marcos">
+        <div>
+          <span class="badge">Sessão 2</span>
+          <h2 id="titulo-marcos">Marcos Manuel João Bocas</h2>
+        </div>
+        <img class="qr" src="marcos-manuel-joao-bocas.png" width="420" height="420" alt="QR Code Pix para Marcos Manuel João Bocas">
+
+        <div>
+          <span class="field-label">Chave Pix</span>
+          <div class="row">
+            <code class="value" id="key-marcos">13292597188</code>
+            <button class="btn-copy" type="button" data-copy="key-marcos" aria-label="Copiar chave Pix de Marcos Manuel João Bocas">Copiar</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Payload (copia e cola)</span>
+          <div class="row">
+            <code class="value" id="payload-marcos">00020126330014br.gov.bcb.pix0111132925971885204000053039865802BR5924MARCOS MANUEL JOAO BOCAS6009SAO PAULO62070503***63047F7C</code>
+            <button class="btn-copy" type="button" data-copy="payload-marcos" aria-label="Copiar payload Pix de Marcos Manuel João Bocas">Copiar</button>
+          </div>
+        </div>
+        <p class="receipt-note">Após pagar, <strong>envie o comprovante para 13292597188</strong> (mesmo número da chave Pix escolhida).</p>
+        <p class="feedback" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer>
+      O nome exibido no app de pagamento vem do DICT. <a href="../index.html">Voltar à campanha</a>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.btn-copy').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var target = document.getElementById(btn.getAttribute('data-copy'));
+        var text = target ? target.textContent.trim() : '';
+        var feedback = btn.closest('.card').querySelector('.feedback');
+        try {
+          await navigator.clipboard.writeText(text);
+          feedback.textContent = 'Copiado!';
+        } catch (e) {
+          var range = document.createRange();
+          range.selectNodeContents(target);
+          var sel = window.getSelection();
+          if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+          feedback.textContent = 'Selecione o texto acima para copiar manualmente.';
+        }
+        window.setTimeout(function () { feedback.textContent = ''; }, 4000);
+      });
+    });
+  </script>
+</body>
+</html>

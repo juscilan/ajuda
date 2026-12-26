@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 
 import {
   EXPECTED_PAYLOAD,
+  EXPECTED_PAYLOADS,
   PIX_CONFIG,
+  PIX_RECIPIENTS,
   buildPixPayload,
   crc16Ccitt,
   isValidCpf,
@@ -17,7 +19,7 @@ import {
 
 test('tlv codifica id e tamanho com dois digitos', () => {
   assert.equal(tlv('00', '01'), '000201');
-  assert.equal(tlv('59', 'MISSIONARIO FERNANDO'), '5920MISSIONARIO FERNANDO');
+  assert.equal(tlv('59', 'DAIN DA SILVA'), '5913DAIN DA SILVA');
   assert.equal(tlv('1', 'BR'), '0102BR');
 });
 
@@ -32,7 +34,9 @@ test('parseTlv decompoe e rejeita payload malformado', () => {
 
 test('crc16Ccitt usa polinomio 0x1021 com inicializacao 0xFFFF', () => {
   assert.equal(crc16Ccitt('123456789'), '29B1');
-  assert.equal(crc16Ccitt(EXPECTED_PAYLOAD.slice(0, -8) + '6304'), 'DA9A');
+  for (const payload of EXPECTED_PAYLOADS) {
+    assert.equal(crc16Ccitt(payload.slice(0, -8) + '6304'), payload.slice(-4));
+  }
 });
 
 test('normalizePixKey remove pontuacao de CPF e CNPJ', () => {
@@ -52,13 +56,23 @@ test('isValidCpf valida digitos verificadores', () => {
 });
 
 test('sanitizeMerchantName remove acentos, limita a 25 caracteres e usa ANS', () => {
+  assert.equal(sanitizeMerchantName('Dain Da silva'), 'DAIN DA SILVA');
+  assert.equal(sanitizeMerchantName('Marcos Manuel João Bocas'), 'MARCOS MANUEL JOAO BOCAS');
   assert.equal(sanitizeMerchantName('Missionário - Fernado Luis Fernando'), 'MISSIONARIO - FERNADO LUI');
   assert.equal(sanitizeMerchantName('Ajude Moçambique'), 'AJUDE MOCAMBIQUE');
   assert.equal(sanitizeMerchantName('Missionário Fern@ndo'), 'MISSIONARIO FERNNDO');
 });
 
-test('buildPixPayload reproduz o QR publicado', () => {
+test('buildPixPayload reproduz os QRs publicados', () => {
   assert.equal(buildPixPayload(), EXPECTED_PAYLOAD);
+  assert.equal(EXPECTED_PAYLOAD, EXPECTED_PAYLOADS[0]);
+  PIX_RECIPIENTS.forEach((recipient, index) => {
+    assert.equal(
+      buildPixPayload({ key: recipient.key, merchantName: recipient.merchantName }),
+      EXPECTED_PAYLOADS[index]
+    );
+    assert.equal(validatePixPayload(EXPECTED_PAYLOADS[index]).valid, true);
+  });
 });
 
 test('buildPixPayload aceita chave e recebedor customizados', () => {
@@ -84,38 +98,59 @@ test('buildPixPayload rejeita entradas invalidas', () => {
 });
 
 test('parsePixPayload extrai todos os campos do BR Code', () => {
-  assert.deepEqual(parsePixPayload(EXPECTED_PAYLOAD), {
+  assert.deepEqual(parsePixPayload(EXPECTED_PAYLOADS[0]), {
     payloadFormatIndicator: '01',
     gui: 'br.gov.bcb.pix',
-    key: '13258422141',
+    key: '07342140228',
     mcc: '0000',
     currency: '986',
     country: 'BR',
-    merchantName: 'MISSIONARIO FERNANDO',
+    merchantName: 'DAIN DA SILVA',
     merchantCity: 'SAO PAULO',
     txid: '***',
-    crc: 'DA9A'
+    crc: '58DA'
+  });
+  assert.deepEqual(parsePixPayload(EXPECTED_PAYLOADS[1]), {
+    payloadFormatIndicator: '01',
+    gui: 'br.gov.bcb.pix',
+    key: '13292597188',
+    mcc: '0000',
+    currency: '986',
+    country: 'BR',
+    merchantName: 'MARCOS MANUEL JOAO BOCAS',
+    merchantCity: 'SAO PAULO',
+    txid: '***',
+    crc: '7F7C'
   });
 });
 
-test('validatePixPayload aprova payload correto e detecta corrupcao', () => {
-  assert.deepEqual(validatePixPayload(EXPECTED_PAYLOAD), {
-    valid: true,
-    errors: [],
-    parsed: parsePixPayload(EXPECTED_PAYLOAD)
-  });
+test('validatePixPayload aprova payloads publicados e detecta corrupcao', () => {
+  for (const payload of EXPECTED_PAYLOADS) {
+    assert.deepEqual(validatePixPayload(payload), {
+      valid: true,
+      errors: [],
+      parsed: parsePixPayload(payload)
+    });
 
-  const badCrc = validatePixPayload(EXPECTED_PAYLOAD.slice(0, -1) + '0');
-  assert.equal(badCrc.valid, false);
-  assert.ok(badCrc.errors.includes('CRC invalido'));
+    const badCrc = validatePixPayload(payload.slice(0, -1) + '0');
+    assert.equal(badCrc.valid, false);
+    assert.ok(badCrc.errors.includes('CRC invalido'));
 
-  const badGui = validatePixPayload(EXPECTED_PAYLOAD.replace('br.gov.bcb.pix', 'br.gov.bcb.xix'));
-  assert.equal(badGui.valid, false);
-  assert.ok(badGui.errors.includes('GUI Pix invalido'));
+    const badGui = validatePixPayload(payload.replace('br.gov.bcb.pix', 'br.gov.bcb.xix'));
+    assert.equal(badGui.valid, false);
+    assert.ok(badGui.errors.includes('GUI Pix invalido'));
+  }
 });
 
-test('configuracao publicada usa recebedor e cidade esperados', () => {
-  assert.equal(PIX_CONFIG.key, '13258422141');
-  assert.equal(PIX_CONFIG.merchantName, 'MISSIONARIO FERNANDO');
+test('configuracao publicada usa os dois recebedores e cidade esperados', () => {
+  assert.equal(PIX_CONFIG.key, PIX_RECIPIENTS[0].key);
+  assert.equal(PIX_CONFIG.merchantName, PIX_RECIPIENTS[0].merchantName);
   assert.equal(PIX_CONFIG.merchantCity, 'SAO PAULO');
+  assert.deepEqual(
+    PIX_RECIPIENTS.map((r) => [r.name, r.key, r.merchantName]),
+    [
+      ['Dain Da silva', '07342140228', 'DAIN DA SILVA'],
+      ['Marcos Manuel João Bocas', '13292597188', 'MARCOS MANUEL JOAO BOCAS']
+    ]
+  );
 });

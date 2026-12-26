@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /sessoes-pix/
 
 Sitemap: https://ajude.juscilan.com/sitemap.xml

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ajude Crianças em Moçambique | Doação via Pix</title>
-  <meta name="description" content="Ajude crianças em Moçambique com sua doação via Pix. Cada contribuição leva alimento, cuidado e esperança. Doe agora em ajude.juscilan.com.">
+  <meta name="description" content="Ajude crianças em Moçambique com doação via Pix: escaneie o QR Code ou copie a chave e leve alimento, cuidado e esperança.">
   <meta name="keywords" content="doação, crianças, Moçambique, Pix, ajudar, solidariedade, campanha, arrecadação">
   <meta name="author" content="Ajude Moçambique">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -20,6 +20,9 @@
   <meta property="og:title" content="Ajude Crianças em Moçambique | Doação via Pix">
   <meta property="og:description" content="Sua doação via Pix transforma a vida de crianças em Moçambique. Participe dessa corrente de amor.">
   <meta property="og:image" content="https://ajude.juscilan.com/assets/photo1.jpg">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta property="og:image:alt" content="Crianças sorrindo em Moçambique">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en_US">
 
@@ -27,6 +30,7 @@
   <meta name="twitter:title" content="Ajude Crianças em Moçambique | Doação via Pix">
   <meta name="twitter:description" content="Sua doação via Pix transforma a vida de crianças em Moçambique. Doe agora.">
   <meta name="twitter:image" content="https://ajude.juscilan.com/assets/photo1.jpg">
+  <meta name="twitter:image:alt" content="Crianças sorrindo em Moçambique">
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,22 +41,46 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Ajude Crianças em Moçambique",
-    "url": "https://ajude.juscilan.com/",
-    "inLanguage": ["pt-BR", "en"],
-    "description": "Campanha de arrecadação de fundos para ajudar crianças em Moçambique via doação Pix.",
-    "about": {
-      "@type": "CharitableProject",
-      "name": "Ajude Crianças em Moçambique",
-      "description": "Arrecadação de fundos para fornecer apoio, alimento e cuidado a crianças em Moçambique.",
-      "areaServed": {
-        "@type": "Country",
-        "name": "Mozambique"
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://ajude.juscilan.com/#website",
+        "name": "Ajude Moçambique",
+        "url": "https://ajude.juscilan.com/",
+        "inLanguage": ["pt-BR", "en"]
+      },
+      {
+        "@type": "ImageObject",
+        "@id": "https://ajude.juscilan.com/#primaryimage",
+        "url": "https://ajude.juscilan.com/assets/photo1.jpg",
+        "width": 1600,
+        "height": 900,
+        "caption": "Crianças sorrindo em Moçambique"
+      },
+      {
+        "@type": "CharitableProject",
+        "@id": "https://ajude.juscilan.com/#project",
+        "name": "Ajude Crianças em Moçambique",
+        "url": "https://ajude.juscilan.com/",
+        "description": "Arrecadação de fundos via Pix para fornecer alimento, cuidado, abrigo e educação a crianças em Moçambique.",
+        "image": { "@id": "https://ajude.juscilan.com/#primaryimage" },
+        "areaServed": { "@type": "Country", "name": "Mozambique" }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://ajude.juscilan.com/#webpage",
+        "url": "https://ajude.juscilan.com/",
+        "name": "Ajude Crianças em Moçambique | Doação via Pix",
+        "description": "Doe via Pix para ajudar crianças em Moçambique com alimento, cuidado e esperança.",
+        "inLanguage": ["pt-BR", "en"],
+        "isPartOf": { "@id": "https://ajude.juscilan.com/#website" },
+        "primaryImageOfPage": { "@id": "https://ajude.juscilan.com/#primaryimage" },
+        "about": { "@id": "https://ajude.juscilan.com/#project" }
       }
-    }
+    ]
   }
   </script>
+  <script id="faq-jsonld" type="application/ld+json"></script>
 </head>
 <body>
   <a class="skip-link" href="#doar" data-i18n="skip">Ir para a doação</a>
@@ -83,7 +111,7 @@
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow" data-i18n="hero_eyebrow">Uma corrente de amor que atravessa fronteiras</p>
+          <p class="eyebrow" data-i18n="hero_eyebrow">Ajude crianças em Moçambique • Doação via Pix</p>
           <h1 data-i18n="hero_title">Pequenos gestos.<br><span class="highlight">Grandes mudanças.</span></h1>
           <p class="hero-lead" data-i18n="hero_lead">Crianças em Moçambique precisam da nossa ajuda. Sua doação via Pix leva alimento, cuidado e esperança para quem mais precisa.</p>
           <div class="hero-cta">
@@ -107,7 +135,7 @@
         </div>
         <div class="hero-media">
           <div class="photo-frame">
-            <img src="assets/photo1.jpg" alt="Crianças sorrindo em Moçambique" class="hero-photo" width="800" height="1000" fetchpriority="high" decoding="async" data-i18n-alt="hero_img_alt">
+            <img src="assets/photo1.jpg" alt="Crianças sorrindo em Moçambique" class="hero-photo" width="1600" height="900" fetchpriority="high" decoding="async" data-i18n-alt="hero_img_alt">
             <div class="photo-badge">
               <span class="badge-heart" aria-hidden="true">❤</span>
               <span data-i18n="badge_text">Cada doação importa</span>
@@ -181,11 +209,11 @@
         </div>
         <div class="gallery-grid">
           <figure class="gallery-card gallery-card-a">
-            <img src="assets/photo1.jpg" alt="Crianças de Moçambique sorrindo juntas" loading="lazy" decoding="async" width="800" height="1000" data-i18n-alt="gallery_alt_1">
+            <img src="assets/photo1.jpg" alt="Crianças de Moçambique sorrindo juntas" loading="lazy" decoding="async" width="1600" height="900" data-i18n-alt="gallery_alt_1">
             <figcaption data-i18n="gallery_cap_1">Alegria que resiste</figcaption>
           </figure>
           <figure class="gallery-card gallery-card-b">
-            <img src="assets/photo2.jpg" alt="Crianças em Moçambique" loading="lazy" decoding="async" width="800" height="1000" data-i18n-alt="gallery_alt_2">
+            <img src="assets/photo2.jpg" alt="Crianças em Moçambique" loading="lazy" decoding="async" width="1600" height="900" data-i18n-alt="gallery_alt_2">
             <figcaption data-i18n="gallery_cap_2">Futuro que merece cuidado</figcaption>
           </figure>
           <div class="gallery-quote">
@@ -201,6 +229,7 @@
           <p class="eyebrow" data-i18n="donate_eyebrow">Faça sua doação</p>
           <h2 data-i18n="donate_title">Sua ajuda chega em um instante</h2>
           <p class="donate-lead" data-i18n="donate_lead">Doe qualquer valor via Pix. O processo é rápido, seguro e cada centavo faz diferença na vida dessas crianças.</p>
+          <p class="receipt-alert" role="note" data-i18n="receipt_alert"><strong>Importante:</strong> após a doação, envie o comprovante de pagamento para o mesmo número de telefone da chave Pix escolhida — <strong>07342140228</strong> (Dain Da silva) ou <strong>13292597188</strong> (Marcos Manuel João Bocas).</p>
 
           <div class="steps">
             <div class="step">
@@ -220,8 +249,8 @@
             <div class="step">
               <span class="step-num">3</span>
               <div>
-                <p class="step-title" data-i18n="step3_title">Confirme sua doação</p>
-                <p class="step-desc" data-i18n="step3_desc">Qualquer valor é bem-vindo e faz a diferença.</p>
+                <p class="step-title" data-i18n="step3_title">Confirme e envie o comprovante</p>
+                <p class="step-desc" data-i18n="step3_desc">Após pagar, envie o comprovante para o mesmo número de telefone da chave Pix escolhida.</p>
               </div>
             </div>
           </div>
@@ -232,33 +261,86 @@
         <div class="donate-card" aria-labelledby="pix-title">
           <div class="donate-card-inner">
             <p class="donate-card-label" data-i18n="pix_label">Pix • Doação direta</p>
-            <h3 id="pix-title" data-i18n="pix_title">Escaneie para doar</h3>
-            <div class="qr-wrap">
-              <img src="assets/pix-qrcode.png" alt="QR Code Pix para doação" class="qr-img" width="420" height="420" loading="lazy" decoding="async" data-i18n-alt="qr_alt">
-            </div>
-            <div class="pix-key-block">
-              <p class="pix-key-label" data-i18n="pix_key_label">Ou copie a chave Pix</p>
-              <p class="pix-receiver">
-                <span data-i18n="pix_receiver_label">Recebedor:</span>
-                <strong>Missionário - Fernando Luis Fernando</strong>
-              </p>
-              <div class="pix-key-row">
-                <code class="pix-key" id="pixKey">132.584.221-41</code>
-                <button class="btn-copy" id="copyBtn" type="button" aria-label="Copiar chave Pix" data-i18n-aria="copy_aria">
-                  <svg class="icon-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <rect x="9" y="9" width="10" height="10" rx="2"/>
-                    <path d="M7 15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1"/>
-                  </svg>
-                  <span class="copy-text" data-i18n="copy_btn">Copiar</span>
-                </button>
+            <h3 id="pix-title" data-i18n="pix_title">Escolha o recebedor e escaneie para doar</h3>
+            <div class="pix-recipients">
+              <div class="pix-recipient">
+                <p class="pix-recipient-name" data-i18n="pix_name_dain">Dain Da silva</p>
+                <div class="qr-wrap">
+                  <img src="assets/pix-dain.png" alt="QR Code Pix para Dain Da silva" class="qr-img" width="420" height="420" loading="lazy" decoding="async" data-i18n-alt="qr_alt_dain">
+                </div>
+                <div class="pix-key-block">
+                  <p class="pix-key-label" data-i18n="pix_key_label">Ou copie a chave Pix</p>
+                  <div class="pix-key-row">
+                    <code class="pix-key">07342140228</code>
+                    <button class="btn-copy" type="button" data-copy-key="07342140228" aria-label="Copiar chave Pix de Dain Da silva" data-i18n-aria="copy_aria_dain">
+                      <svg class="icon-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="9" y="9" width="10" height="10" rx="2"/>
+                        <path d="M7 15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1"/>
+                      </svg>
+                      <span class="copy-text" data-i18n="copy_btn">Copiar</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="pix-receipt-note" data-i18n="receipt_note_dain">Após pagar, <strong>envie o comprovante para 07342140228</strong>.</p>
               </div>
-              <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
+              <div class="pix-recipient">
+                <p class="pix-recipient-name" data-i18n="pix_name_marcos">Marcos Manuel João Bocas</p>
+                <div class="qr-wrap">
+                  <img src="assets/pix-marcos.png" alt="QR Code Pix para Marcos Manuel João Bocas" class="qr-img" width="420" height="420" loading="lazy" decoding="async" data-i18n-alt="qr_alt_marcos">
+                </div>
+                <div class="pix-key-block">
+                  <p class="pix-key-label" data-i18n="pix_key_label">Ou copie a chave Pix</p>
+                  <div class="pix-key-row">
+                    <code class="pix-key">13292597188</code>
+                    <button class="btn-copy" type="button" data-copy-key="13292597188" aria-label="Copiar chave Pix de Marcos Manuel João Bocas" data-i18n-aria="copy_aria_marcos">
+                      <svg class="icon-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="9" y="9" width="10" height="10" rx="2"/>
+                        <path d="M7 15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1"/>
+                      </svg>
+                      <span class="copy-text" data-i18n="copy_btn">Copiar</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="pix-receipt-note" data-i18n="receipt_note_marcos">Após pagar, <strong>envie o comprovante para 13292597188</strong>.</p>
+              </div>
             </div>
+            <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
             <div class="safe-badge">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6l7-3Z"/></svg>
               <span data-i18n="safe_note">Pagamento seguro pelo seu banco</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-soft" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow" data-i18n="faq_eyebrow">Perguntas frequentes</p>
+          <h2 id="faq-title" data-i18n="faq_title">Como doar via Pix para crianças em Moçambique</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary data-i18n="faq_q1">Como faço uma doação via Pix?</summary>
+            <p data-i18n="faq_a1">Abra o app do seu banco, escolha pagar com Pix e escaneie o QR Code do recebedor escolhido ou copie a chave correspondente (07342140228 para Dain Da silva ou 13292597188 para Marcos Manuel João Bocas). Não há valor mínimo.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq_q2">Quais são as chaves Pix da campanha?</summary>
+            <p data-i18n="faq_a2">As chaves Pix são 07342140228 (Dain Da silva) e 13292597188 (Marcos Manuel João Bocas). Você também pode pagar pelos QR Codes acima.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq_q3">Para onde vai o dinheiro arrecadado?</summary>
+            <p data-i18n="faq_a3">100% das doações são destinadas à causa: alimento, cuidado, abrigo e educação para crianças em Moçambique.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq_q4">Posso doar qualquer valor?</summary>
+            <p data-i18n="faq_a4">Sim. Qualquer valor é bem-vindo e faz diferença na vida das crianças.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq_q5">Preciso enviar o comprovante da doação?</summary>
+            <p data-i18n="faq_a5">Sim. Após o pagamento, envie o comprovante para o mesmo número de telefone da chave Pix escolhida: 07342140228 (Dain Da silva) ou 13292597188 (Marcos Manuel João Bocas).</p>
+          </details>
         </div>
       </div>
     </section>
@@ -278,7 +360,8 @@
         <p class="footer-tag" data-i18n="footer_tag">Feito com amor por quem acredita em um mundo mais gentil.</p>
       </div>
       <div class="footer-info">
-        <p class="footer-pix"><span data-i18n="footer_pix_label">Chave Pix:</span> <strong>132.584.221-41</strong></p>
+        <p class="footer-pix"><span data-i18n="footer_pix_label">Chaves Pix:</span> <strong>07342140228</strong> · <strong>13292597188</strong></p>
+        <p class="footer-faq"><a href="#faq" data-i18n="footer_faq">Perguntas frequentes</a></p>
         <p class="footer-copy">&copy; <span id="year"></span> <span data-i18n="footer_rights">Ajude Moçambique. Todos os direitos reservados.</span></p>
       </div>
     </div>

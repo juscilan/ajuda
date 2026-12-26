@@ -45,7 +45,8 @@ O projeto foi criado para facilitar doações rápidas e seguras via Pix. A pág
 ├── script.js           # Bootstrap DOM: i18n, copiar Pix e interações
 ├── lib/
 │   ├── i18n.mjs        # Resolução de idioma e tradução
-│   └── pix.mjs         # BR Code Pix: gerar, parsear, validar
+│   ├── pix.mjs         # BR Code Pix: gerar, parsear, validar
+│   └── seo.mjs         # Canonica e JSON-LD de FAQ
 ├── test/               # Testes unitários (node:test)
 ├── docs/SDD.md         # Software Design Document
 ├── robots.txt          # Regras para crawlers
@@ -54,7 +55,9 @@ O projeto foi criado para facilitar doações rápidas e seguras via Pix. A pág
 │   ├── photo1.jpg      # Imagem principal
 │   ├── photo2.jpg      # Imagem de apoio
 │   ├── video.mp4       # Vídeo da campanha
-│   └── pix-qrcode.png  # QR Code do Pix
+│   ├── pix-dain.png    # QR Code Pix — Dain Da silva
+│   └── pix-marcos.png  # QR Code Pix — Marcos Manuel João Bocas
+├── sessoes-pix/        # Página privada com os dois QRs e payloads
 └── README.md
 ```
 
@@ -88,16 +91,22 @@ Usa o test runner nativo do Node 20 (`node:test`), sem dependências. O SDD est�
 
 ### Pix
 
-- **Chave Pix:** `132.584.221-41` (`13258422141` no payload do BR Code)
-- **Recebedor (campo 59):** `MISSIONARIO FERNANDO`
-- **QR Code:** `assets/pix-qrcode.png`
-- **Payload/QR atual:** gerado para a chave acima (BR Code / Pix).
+A área de doação exibe dois recebedores, cada um com QR Code e botão de copiar chave:
 
-Para alterar a chave Pix:
+| Recebedor | Chave Pix | QR Code |
+| --- | --- | --- |
+| Dain Da silva | `07342140228` | `assets/pix-dain.png` |
+| Marcos Manuel João Bocas | `13292597188` | `assets/pix-marcos.png` |
 
-1. Atualize a chave visível em `index.html` (bloco `#pixKey` e rodapé).
-2. Atualize `PIX_KEY` em `script.js` e `PIX_CONFIG`/`EXPECTED_PAYLOAD` em `lib/pix.mjs`.
-3. Gere um novo QR Code e substitua `assets/pix-qrcode.png` (e `pix-qrcode.png`).
+Os payloads BR Code correspondentes são `EXPECTED_PAYLOADS` em `lib/pix.mjs`, gerados a partir de `PIX_RECIPIENTS` (campo 59: `DAIN DA SILVA` e `MARCOS MANUEL JOAO BOCAS`).
+
+**Comprovante:** após doar, o doador deve enviar o comprovante de pagamento para o **mesmo número de telefone da chave Pix escolhida** (`07342140228` ou `13292597188`). O aviso aparece em destaque na área de doação, em cada bloco de recebedor e no FAQ (chaves i18n `receipt_alert`, `receipt_note_dain`, `receipt_note_marcos`, `faq_q5`/`faq_a5`).
+
+Para alterar as chaves ou recebedores:
+
+1. Atualize `PIX_RECIPIENTS` e `PIX_CONFIG` em `lib/pix.mjs` (os payloads `EXPECTED_PAYLOADS` são derivados automaticamente).
+2. Atualize as chaves, nomes e `data-copy-key` em `index.html` (área Pix, FAQ e rodapé) e as traduções em `script.js`.
+3. Regere os PNGs em `assets/` com `npx qrcode -e M -q 4 -w 420 -o <arquivo> '<payload>'`.
 4. Execute `npm test`.
 
 O nome do recebedor exibido no app de pagamento vem do DICT; o campo 59 do BR Code é ignorado pelo pagador.
@@ -115,15 +124,19 @@ Para alterar um texto, edite a chave correspondente nos dois idiomas.
 
 O projeto inclui:
 
-- `<title>` e `meta description` dinâmicos por idioma
-- Canonical: `https://ajude.juscilan.com/`
+- `<title>` e `meta description` dinâmicos por idioma, com palavras-chave da campanha
+- Canonical por idioma (`?lang=pt`, `?lang=en`), atualizado junto com `og:url`
 - `hreflang` (`pt-BR`, `en`, `x-default`)
-- Open Graph e Twitter Card
-- JSON-LD (`WebPage` / `CharitableProject`)
-- `robots.txt` com referência ao sitemap
-- `sitemap.xml`
+- Open Graph e Twitter Card com dimensões e `alt` da imagem
+- JSON-LD `@graph` (`WebSite`, `ImageObject`, `CharitableProject`, `WebPage`) + `FAQPage` gerado no idioma ativo a partir do FAQ visível
+- Seção de FAQ visível (`#faq`) com conteúdo real sobre a doação via Pix
+- Dimensões intrínsecas corretas nas imagens (`1600×900` / `180×180`)
+- `robots.txt` com referência ao sitemap e `Disallow: /sessoes-pix/` (evita indexar chaves Pix pessoais)
+- `sitemap.xml` com `lastmod` e alternâncias `hreflang`
 
-> Ao publicar em outro domínio, atualize as URLs absolutas em `index.html`, `robots.txt` e `sitemap.xml`.
+> Ao publicar em outro domínio, atualize as URLs absolutas em `index.html`, `robots.txt`, `sitemap.xml` e `SITE_URL` em `lib/seo.mjs`.
+
+> SEO técnico e de conteúdo não garante posição na primeira página do Google: para isso são necessários indexação no Search Console, autoridade/backlinks e relevância frente à concorrência da palavra-chave.
 
 ## Deploy
 

@@ -4,21 +4,20 @@
  */
 import { createTranslator, getInitialLang, langToHtml, langToLocale } from './lib/i18n.mjs';
 import { normalizePixKey } from './lib/pix.mjs';
+import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
 
 (function () {
   'use strict';
 
-  const PIX_KEY = '13258422141';
-
   const translations = {
     pt: {
       meta_title: 'Ajude Crianças em Moçambique | Doação via Pix',
-      meta_description: 'Ajude crianças em Moçambique com sua doação via Pix. Cada contribuição leva alimento, cuidado e esperança. Doe agora em ajude.juscilan.com.',
+      meta_description: 'Ajude crianças em Moçambique com doação via Pix: escaneie o QR Code ou copie a chave e leve alimento, cuidado e esperança.',
       og_title: 'Ajude Crianças em Moçambique | Doação via Pix',
       og_description: 'Sua doação via Pix transforma a vida de crianças em Moçambique. Participe dessa corrente de amor.',
       skip: 'Ir para a doação',
       nav_cta: 'Doar agora',
-      hero_eyebrow: 'Uma corrente de amor que atravessa fronteiras',
+      hero_eyebrow: 'Ajude crianças em Moçambique • Doação via Pix',
       hero_title: 'Pequenos gestos.<br><span class="highlight">Grandes mudanças.</span>',
       hero_lead: 'Crianças em Moçambique precisam da nossa ajuda. Sua doação via Pix leva alimento, cuidado e esperança para quem mais precisa.',
       hero_cta_primary: 'Quero ajudar agora',
@@ -54,16 +53,22 @@ import { normalizePixKey } from './lib/pix.mjs';
       step1_desc: 'Escolha pagar com Pix por QR Code ou chave.',
       step2_title: 'Escaneie o QR ou copie a chave',
       step2_desc: 'Use a câmera do app ou cole a chave Pix abaixo.',
-      step3_title: 'Confirme sua doação',
-      step3_desc: 'Qualquer valor é bem-vindo e faz a diferença.',
+      step3_title: 'Confirme e envie o comprovante',
+      step3_desc: 'Após pagar, envie o comprovante para o mesmo número de telefone da chave Pix escolhida.',
       donate_note: 'Obrigado por fazer parte dessa corrente. Sua generosidade transforma vidas.',
+      receipt_alert: '<strong>Importante:</strong> após a doação, envie o comprovante de pagamento para o mesmo número de telefone da chave Pix escolhida — <strong>07342140228</strong> (Dain Da silva) ou <strong>13292597188</strong> (Marcos Manuel João Bocas).',
+      receipt_note_dain: 'Após pagar, <strong>envie o comprovante para 07342140228</strong>.',
+      receipt_note_marcos: 'Após pagar, <strong>envie o comprovante para 13292597188</strong>.',
       pix_label: 'Pix • Doação direta',
-      pix_title: 'Escaneie para doar',
-      qr_alt: 'QR Code Pix para doação',
+      pix_title: 'Escolha o recebedor e escaneie para doar',
+      pix_name_dain: 'Dain Da silva',
+      pix_name_marcos: 'Marcos Manuel João Bocas',
+      qr_alt_dain: 'QR Code Pix para Dain Da silva',
+      qr_alt_marcos: 'QR Code Pix para Marcos Manuel João Bocas',
       pix_key_label: 'Ou copie a chave Pix',
-      pix_receiver_label: 'Recebedor:',
       copy_btn: 'Copiar',
-      copy_aria: 'Copiar chave Pix',
+      copy_aria_dain: 'Copiar chave Pix de Dain Da silva',
+      copy_aria_marcos: 'Copiar chave Pix de Marcos Manuel João Bocas',
       copied: 'Copiado!',
       copy_success: 'Chave Pix copiada com sucesso.',
       copy_fail: 'Não foi possível copiar. Selecione a chave manualmente.',
@@ -71,17 +76,30 @@ import { normalizePixKey } from './lib/pix.mjs';
       cta_title: 'Um pequeno gesto seu muda o dia de uma criança.',
       cta_btn: 'Doar com Pix',
       footer_tag: 'Feito com amor por quem acredita em um mundo mais gentil.',
-      footer_pix_label: 'Chave Pix:',
-      footer_rights: 'Ajude Moçambique. Todos os direitos reservados.'
+      footer_pix_label: 'Chaves Pix:',
+      footer_faq: 'Perguntas frequentes',
+      footer_rights: 'Ajude Moçambique. Todos os direitos reservados.',
+      faq_eyebrow: 'Perguntas frequentes',
+      faq_title: 'Como doar via Pix para crianças em Moçambique',
+      faq_q1: 'Como faço uma doação via Pix?',
+      faq_a1: 'Abra o app do seu banco, escolha pagar com Pix e escaneie o QR Code do recebedor escolhido ou copie a chave correspondente (07342140228 para Dain Da silva ou 13292597188 para Marcos Manuel João Bocas). Não há valor mínimo.',
+      faq_q2: 'Quais são as chaves Pix da campanha?',
+      faq_a2: 'As chaves Pix são 07342140228 (Dain Da silva) e 13292597188 (Marcos Manuel João Bocas). Você também pode pagar pelos QR Codes acima.',
+      faq_q3: 'Para onde vai o dinheiro arrecadado?',
+      faq_a3: '100% das doações são destinadas à causa: alimento, cuidado, abrigo e educação para crianças em Moçambique.',
+      faq_q4: 'Posso doar qualquer valor?',
+      faq_a4: 'Sim. Qualquer valor é bem-vindo e faz diferença na vida das crianças.',
+      faq_q5: 'Preciso enviar o comprovante da doação?',
+      faq_a5: 'Sim. Após o pagamento, envie o comprovante para o mesmo número de telefone da chave Pix escolhida: 07342140228 (Dain Da silva) ou 13292597188 (Marcos Manuel João Bocas).'
     },
     en: {
       meta_title: 'Help Children in Mozambique | Donate via Pix',
-      meta_description: 'Help children in Mozambique with your Pix donation. Every contribution brings food, care, and hope. Donate now at ajude.juscilan.com.',
+      meta_description: 'Help children in Mozambique with a Pix donation: scan the QR Code or copy the Pix key and bring food, care, and hope.',
       og_title: 'Help Children in Mozambique | Donate via Pix',
       og_description: 'Your Pix donation transforms the lives of children in Mozambique. Join this chain of love.',
       skip: 'Skip to donation',
       nav_cta: 'Donate now',
-      hero_eyebrow: 'A chain of love that crosses borders',
+      hero_eyebrow: 'Help children in Mozambique • Donate via Pix',
       hero_title: 'Small gestures.<br><span class="highlight">Big changes.</span>',
       hero_lead: 'Children in Mozambique need our help. Your Pix donation brings food, care, and hope to those who need it most.',
       hero_cta_primary: 'I want to help now',
@@ -117,16 +135,22 @@ import { normalizePixKey } from './lib/pix.mjs';
       step1_desc: 'Choose to pay with Pix via QR Code or key.',
       step2_title: 'Scan the QR or copy the key',
       step2_desc: 'Use your app camera or paste the Pix key below.',
-      step3_title: 'Confirm your donation',
-      step3_desc: 'Any amount is welcome and makes a difference.',
+      step3_title: 'Confirm and send the receipt',
+      step3_desc: 'After paying, send the payment receipt to the same phone number as the Pix key you chose.',
       donate_note: 'Thank you for being part of this chain. Your generosity transforms lives.',
+      receipt_alert: '<strong>Important:</strong> after donating, send the payment receipt to the same phone number as the Pix key you chose — <strong>07342140228</strong> (Dain Da silva) or <strong>13292597188</strong> (Marcos Manuel João Bocas).',
+      receipt_note_dain: 'After paying, <strong>send the receipt to 07342140228</strong>.',
+      receipt_note_marcos: 'After paying, <strong>send the receipt to 13292597188</strong>.',
       pix_label: 'Pix • Direct donation',
-      pix_title: 'Scan to donate',
-      qr_alt: 'Pix QR Code for donation',
+      pix_title: 'Choose a recipient and scan to donate',
+      pix_name_dain: 'Dain Da silva',
+      pix_name_marcos: 'Marcos Manuel João Bocas',
+      qr_alt_dain: 'Pix QR Code for Dain Da silva',
+      qr_alt_marcos: 'Pix QR Code for Marcos Manuel João Bocas',
       pix_key_label: 'Or copy the Pix key',
-      pix_receiver_label: 'Receiver:',
       copy_btn: 'Copy',
-      copy_aria: 'Copy Pix key',
+      copy_aria_dain: 'Copy Pix key for Dain Da silva',
+      copy_aria_marcos: 'Copy Pix key for Marcos Manuel João Bocas',
       copied: 'Copied!',
       copy_success: 'Pix key copied successfully.',
       copy_fail: 'Could not copy. Please select the key manually.',
@@ -134,8 +158,21 @@ import { normalizePixKey } from './lib/pix.mjs';
       cta_title: 'Your small gesture changes a child\'s day.',
       cta_btn: 'Donate with Pix',
       footer_tag: 'Made with love by those who believe in a kinder world.',
-      footer_pix_label: 'Pix key:',
-      footer_rights: 'Ajude Moçambique. All rights reserved.'
+      footer_pix_label: 'Pix keys:',
+      footer_faq: 'Frequently asked questions',
+      footer_rights: 'Ajude Moçambique. All rights reserved.',
+      faq_eyebrow: 'Frequently asked questions',
+      faq_title: 'How to donate via Pix to children in Mozambique',
+      faq_q1: 'How do I make a Pix donation?',
+      faq_a1: 'Open your banking app, choose to pay with Pix, and scan the QR Code of your chosen recipient or copy the matching key (07342140228 for Dain Da silva or 13292597188 for Marcos Manuel João Bocas). There is no minimum amount.',
+      faq_q2: 'What are the campaign Pix keys?',
+      faq_a2: 'The Pix keys are 07342140228 (Dain Da silva) and 13292597188 (Marcos Manuel João Bocas). You can also pay using the QR Codes above.',
+      faq_q3: 'Where does the money go?',
+      faq_a3: '100% of donations go to the cause: food, care, shelter, and education for children in Mozambique.',
+      faq_q4: 'Can I donate any amount?',
+      faq_a4: 'Yes. Any amount is welcome and makes a difference in the children\'s lives.',
+      faq_q5: 'Do I need to send the donation receipt?',
+      faq_a5: 'Yes. After paying, send the receipt to the same phone number as the Pix key you chose: 07342140228 (Dain Da silva) or 13292597188 (Marcos Manuel João Bocas).'
     }
   };
 
@@ -186,6 +223,22 @@ import { normalizePixKey } from './lib/pix.mjs';
     var ogLocale = document.querySelector('meta[property="og:locale"]');
     if (ogLocale) ogLocale.setAttribute('content', langToLocale(lang));
 
+    // Canonical, Open Graph URL and FAQ schema follow the active language
+    var canonicalUrl = buildCanonicalUrl(window.location.origin + window.location.pathname, lang);
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', canonicalUrl);
+    var ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', canonicalUrl);
+    var faqScript = document.getElementById('faq-jsonld');
+    if (faqScript) {
+      var faqItems = [];
+      document.querySelectorAll('[data-i18n^="faq_q"]').forEach(function (questionEl) {
+        var questionKey = questionEl.getAttribute('data-i18n');
+        faqItems.push({ question: t(questionKey), answer: t(questionKey.replace('faq_q', 'faq_a')) });
+      });
+      faqScript.textContent = JSON.stringify(buildFaqSchema(faqItems, canonicalUrl));
+    }
+
     // Toggle buttons state
     document.querySelectorAll('.lang-btn').forEach(function (btn) {
       var isActive = btn.getAttribute('data-lang') === lang;
@@ -206,12 +259,8 @@ import { normalizePixKey } from './lib/pix.mjs';
     });
   });
 
-  // Copy Pix key
-  var copyBtn = document.getElementById('copyBtn');
+  // Copy Pix keys (one button per recipient)
   var copyFeedback = document.getElementById('copyFeedback');
-  var copyText = copyBtn ? copyBtn.querySelector('.copy-text') : null;
-  var pixKeyEl = document.getElementById('pixKey');
-  var pixKey = normalizePixKey(pixKeyEl ? pixKeyEl.textContent : PIX_KEY);
 
   function showFeedback(msg, success) {
     if (!copyFeedback) return;
@@ -223,20 +272,23 @@ import { normalizePixKey } from './lib/pix.mjs';
     }, 5000);
   }
 
-  function markCopied() {
+  function markCopied(btn) {
+    var copyText = btn.querySelector('.copy-text');
     if (copyText) copyText.textContent = t('copied');
-    copyBtn.classList.add('copied');
+    btn.classList.add('copied');
     window.clearTimeout(markCopied._t);
     markCopied._t = window.setTimeout(function () {
       if (copyText) copyText.textContent = t('copy_btn');
-      copyBtn.classList.remove('copied');
+      btn.classList.remove('copied');
     }, 2000);
   }
 
-  function selectPixKey() {
-    if (!pixKeyEl) return;
+  function selectPixKey(btn) {
+    var row = btn.closest('.pix-key-row');
+    var code = row ? row.querySelector('.pix-key') : null;
+    if (!code) return;
     var range = document.createRange();
-    range.selectNodeContents(pixKeyEl);
+    range.selectNodeContents(code);
     var selection = window.getSelection();
     if (selection) {
       selection.removeAllRanges();
@@ -244,7 +296,7 @@ import { normalizePixKey } from './lib/pix.mjs';
     }
   }
 
-  function copyFallback() {
+  function copyFallback(pixKey, btn) {
     var ta = document.createElement('textarea');
     ta.value = pixKey;
     ta.style.position = 'fixed';
@@ -269,34 +321,39 @@ import { normalizePixKey } from './lib/pix.mjs';
       if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
     }
     if (ok) {
-      markCopied();
+      markCopied(btn);
       showFeedback(t('copy_success'), true);
     } else {
-      selectPixKey();
+      selectPixKey(btn);
       showFeedback(t('copy_fail'), false);
     }
     return ok;
   }
 
-  async function copyPix() {
+  async function copyPix(btn) {
+    var pixKey = normalizePixKey(btn.getAttribute('data-copy-key') || '');
+    if (!pixKey) return;
+
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
         await navigator.clipboard.writeText(pixKey);
-        markCopied();
+        markCopied(btn);
         showFeedback(t('copy_success'), true);
         return;
       } catch (e) {
-        copyFallback();
+        copyFallback(pixKey, btn);
         return;
       }
     }
 
-    copyFallback();
+    copyFallback(pixKey, btn);
   }
 
-  if (copyBtn) {
-    copyBtn.addEventListener('click', copyPix);
-  }
+  document.querySelectorAll('[data-copy-key]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      copyPix(btn);
+    });
+  });
 
   // Header shadow on scroll
   var header = document.querySelector('.site-header');
