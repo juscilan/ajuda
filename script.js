@@ -6,6 +6,7 @@ import { copyText } from './lib/clipboard.mjs';
 import { createTranslator, getInitialLang, langToHtml, langToLocale } from './lib/i18n.mjs';
 import { normalizePixKey } from './lib/pix.mjs';
 import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
+import { buildWhatsAppUrl } from './lib/whatsapp.mjs';
 
 (function () {
   'use strict';
@@ -60,6 +61,10 @@ import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
       receipt_alert: '<strong>Importante:</strong> após a doação, envie o comprovante de pagamento para o mesmo número de telefone da chave Pix escolhida — <strong>07342140228</strong> (Dain Da silva) ou <strong>13292597188</strong> (Marcos Manuel João Bocas).',
       receipt_note_dain: 'Após pagar, <strong>envie o comprovante para 07342140228</strong>.',
       receipt_note_marcos: 'Após pagar, <strong>envie o comprovante para 13292597188</strong>.',
+      wa_btn: 'Enviar comprovante',
+      wa_aria_dain: 'Enviar comprovante pelo WhatsApp para Dain Da silva',
+      wa_aria_marcos: 'Enviar comprovante pelo WhatsApp para Marcos Manuel João Bocas',
+      wa_message: 'Olá! Segue o comprovante da minha doação via Pix.',
       pix_label: 'Pix • Doação direta',
       pix_title: 'Escolha o recebedor e escaneie para doar',
       pix_name_dain: 'Dain Da silva',
@@ -143,6 +148,10 @@ import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
       receipt_alert: '<strong>Important:</strong> after donating, send the payment receipt to the same phone number as the Pix key you chose — <strong>07342140228</strong> (Dain Da silva) or <strong>13292597188</strong> (Marcos Manuel João Bocas).',
       receipt_note_dain: 'After paying, <strong>send the receipt to 07342140228</strong>.',
       receipt_note_marcos: 'After paying, <strong>send the receipt to 13292597188</strong>.',
+      wa_btn: 'Send receipt',
+      wa_aria_dain: 'Send receipt via WhatsApp to Dain Da silva',
+      wa_aria_marcos: 'Send receipt via WhatsApp to Marcos Manuel João Bocas',
+      wa_message: 'Hello! Here is the receipt for my Pix donation.',
       pix_label: 'Pix • Direct donation',
       pix_title: 'Choose a recipient and scan to donate',
       pix_name_dain: 'Dain Da silva',
@@ -209,6 +218,12 @@ import { buildCanonicalUrl, buildFaqSchema } from './lib/seo.mjs';
       var key = el.getAttribute('data-i18n-aria');
       var value = t(key);
       if (value) el.setAttribute('aria-label', value);
+    });
+
+    // WhatsApp receipt links follow the active language
+    document.querySelectorAll('[data-wa-key]').forEach(function (link) {
+      var pixKey = normalizePixKey(link.getAttribute('data-wa-key') || '');
+      if (pixKey) link.href = buildWhatsAppUrl(pixKey, t('wa_message'));
     });
 
     // Meta tags

@@ -16,10 +16,11 @@ Landing page estática, sem backend, para arrecadação de doações via Pix. O 
 ```
 index.html          Estrutura, conteúdo PT, âncoras data-i18n-*
 styles.css          Tema, layout responsivo, acessibilidade visual
-script.js           Bootstrap DOM: i18n, copiar chave, header, ano
+script.js           Bootstrap DOM: i18n, copiar chave, links de WhatsApp, header, ano
 lib/i18n.mjs        Resolução de idioma e tradução (funções puras)
 lib/pix.mjs         Geração/parsing/validação do BR Code Pix (funções puras)
 lib/seo.mjs         URL canônica e JSON-LD de FAQ (funções puras)
+lib/whatsapp.mjs    Link wa.me a partir da chave Pix e mensagem (função pura)
 test/*.test.mjs     Testes unitários (node:test)
 assets/             QR Code, fotos e vídeo
 package.json        Script `npm test`
@@ -72,7 +73,13 @@ O navegador carrega `script.js` como `type="module"`; ele importa `lib/i18n.mjs`
 
 ### 3.5 `script.js`
 
-Inicializa o idioma, aplica traduções em `[data-i18n]`, `[data-i18n-alt]` e `[data-i18n-aria]`, atualiza meta tags, canonical, `og:url` e o JSON-LD de FAQ, alterna `.lang-btn`, implementa a cópia da chave via `lib/clipboard.mjs` com toast moderno (`#toast`), sombra do header e ano do rodapé. Toda a lógica pura foi delegada aos módulos acima.
+Inicializa o idioma, aplica traduções em `[data-i18n]`, `[data-i18n-alt]` e `[data-i18n-aria]`, atualiza os links `[data-wa-key]` com `lib/whatsapp.mjs` e `wa_message` do idioma ativo, atualiza meta tags, canonical, `og:url` e o JSON-LD de FAQ, alterna `.lang-btn`, implementa a cópia da chave via `lib/clipboard.mjs` com toast moderno (`#toast`), sombra do header e ano do rodapé. Toda a lógica pura foi delegada aos módulos acima.
+
+### 3.6 `lib/whatsapp.mjs`
+
+| Export | Responsabilidade |
+| --- | --- |
+| `buildWhatsAppUrl(pixKey, message)` | Gera `https://wa.me/<telefone>?text=<mensagem codificada>`; prefixa `55` para chaves de telefone brasileiras de 10/11 dígitos e lança erro para chave sem dígitos. |
 
 ## 4. Modelo de dados — BR Code Pix
 
@@ -102,7 +109,7 @@ Dentro de ID 26: sub-ID `00 = br.gov.bcb.pix` (GUI) e sub-ID `01 = 07342140228` 
 1. **Bootstrap:** `getInitialLang(window.location.search, localStorage)` → `applyTranslations` → atualiza DOM, `<html lang>`, meta tags, canonical, FAQ JSON-LD e URL (`?lang=`).
 2. **Troca de idioma:** clique em `.lang-btn` → `applyTranslations` → persistência em `localStorage`.
 3. **Cópia da chave:** clique em um botão `[data-copy-key]` → `normalizePixKey` → `copyText` (`execCommand('copy')` síncrono no gesto do clique, depois `navigator.clipboard.writeText`) → toast de sucesso por ~3,4 s com barra de progresso; se ambas falharem, seleciona a chave na tela e exibe toast de erro.
-4. **Doação:** leitura de um dos PNGs (`assets/pix-dain.png`, `assets/pix-marcos.png`) pelo app bancário → consulta ao DICT pela chave → confirmação com o nome cadastrado no DICT → envio obrigatório do comprovante de pagamento para o mesmo número de telefone da chave Pix escolhida (`07342140228` ou `13292597188`), instrução exibida em `receipt_alert`, `receipt_note_*`, `step3_*` e `faq_q5`/`faq_a5`.
+4. **Doação:** leitura de um dos PNGs (`assets/pix-dain.png`, `assets/pix-marcos.png`) pelo app bancário → consulta ao DICT pela chave → confirmação com o nome cadastrado no DICT → envio obrigatório do comprovante de pagamento para o mesmo número de telefone da chave Pix escolhida (`07342140228` ou `13292597188`), instrução exibida em `receipt_alert`, `receipt_note_*`, `step3_*` e `faq_q5`/`faq_a5`; o botão `.btn-whatsapp` no bloco do recebedor abre `wa.me` para esse mesmo número com mensagem pronta no idioma ativo.
 
 ## 6. Decisões de design
 
@@ -119,7 +126,7 @@ Dentro de ID 26: sub-ID `00 = br.gov.bcb.pix` (GUI) e sub-ID `01 = 07342140228` 
 npm test
 ```
 
-Cobertura atual (25 testes):
+Cobertura atual (29 testes):
 
 - TLV: codificação, decodificação e rejeição de payload malformado.
 - CRC16: vetor conhecido `123456789 → 29B1` e validação do payload publicado.
@@ -129,6 +136,7 @@ Cobertura atual (25 testes):
 - i18n: precedência URL > storage > padrão, idiomas inválidos, fallback de tradução e mapeamentos de locale.
 - SEO: URL canônica por idioma e geração/validação do `FAQPage`.
 - Clipboard: cópia síncrona com limpeza do DOM, fallback para a Clipboard API e falha controlada.
+- WhatsApp: geração de `wa.me` com DDI 55, mensagem codificada e rejeição de chave vazia.
 
 **Fora de escopo dos testes unitários:** comportamento de DOM (eventos reais do navegador), renderização CSS, validação do PNG por um leitor real e a existência/ativação da chave no DICT.
 

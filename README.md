@@ -22,6 +22,7 @@ O projeto foi criado para facilitar doações rápidas e seguras via Pix. A pág
 
 - **Doação via Pix** com QR Code pronto para escaneamento.
 - **Chave Pix copiável** com feedback visual.
+- **Envio do comprovante via WhatsApp** com botão por recebedor e mensagem pronta no idioma ativo.
 - **Bilíngue (PT/EN)** com português como idioma padrão.
 - **Seletor de idioma** com persistência local (`localStorage`) e parâmetro `?lang=pt|en`.
 - **Layout responsivo** (mobile, tablet e desktop).
@@ -47,7 +48,8 @@ O projeto foi criado para facilitar doações rápidas e seguras via Pix. A pág
 │   ├── clipboard.mjs   # Cópia compatível (execCommand + Clipboard API)
 │   ├── i18n.mjs        # Resolução de idioma e tradução
 │   ├── pix.mjs         # BR Code Pix: gerar, parsear, validar
-│   └── seo.mjs         # Canonica e JSON-LD de FAQ
+│   ├── seo.mjs         # Canonica e JSON-LD de FAQ
+│   └── whatsapp.mjs    # Link wa.me a partir da chave Pix e mensagem
 ├── test/               # Testes unitários (node:test)
 ├── docs/SDD.md         # Software Design Document
 ├── robots.txt          # Regras para crawlers
@@ -101,7 +103,7 @@ A área de doação exibe dois recebedores, cada um com QR Code e botão de copi
 
 Os payloads BR Code correspondentes são `EXPECTED_PAYLOADS` em `lib/pix.mjs`, gerados a partir de `PIX_RECIPIENTS` (campo 59: `DAIN DA SILVA` e `MARCOS MANUEL JOAO BOCAS`).
 
-**Comprovante:** após doar, o doador deve enviar o comprovante de pagamento para o **mesmo número de telefone da chave Pix escolhida** (`07342140228` ou `13292597188`). O aviso aparece em destaque na área de doação, em cada bloco de recebedor e no FAQ (chaves i18n `receipt_alert`, `receipt_note_dain`, `receipt_note_marcos`, `faq_q5`/`faq_a5`).
+**Comprovante:** após doar, o doador deve enviar o comprovante de pagamento para o **mesmo número de telefone da chave Pix escolhida** (`07342140228` ou `13292597188`). O aviso aparece em destaque na área de doação, em cada bloco de recebedor e no FAQ (chaves i18n `receipt_alert`, `receipt_note_dain`, `receipt_note_marcos`, `faq_q5`/`faq_a5`), com botão de WhatsApp (`wa.me/55<chave>`) ao lado de cada aviso de recebedor e mensagem pronta definida por `wa_message` em cada idioma.
 
 Para alterar as chaves ou recebedores:
 
